@@ -9,7 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <!-- Do Not Erase This Section - Used for tracking unreleased changes -->
 
 ### Fixed
-- Cypher `[:R|S]` and GFQL `type` membership filters now match either label on tables with `label__R` and `label__S` flags. An edge with both labels matches once. A `type` column still takes precedence.
+- Cypher `MATCH (a)-[:R|S]->(b) RETURN b.id` and GFQL `type` membership filters now match either label on tables with `label__R` and `label__S` flags. An edge with both labels matches once. A `type` column still takes precedence.
 
 - **GFQL Polars fused grouped count `with_` validation** (#3111): adding `order_by` to a binding `rows()` + `with_` + `group_by` count query—such as `[rows(binding_ops=...), with_([("k", "r.s"), ("unused", "r.missing")], extend=True), group_by(["k"], [("n", "count")]), order_by([("k", "asc")])]` or `with_([("k", "r.s"), ("k", "r.d")], extend=True)`—no longer silently skips missing-property `GFQLSchemaError`/warnings or duplicate-alias `GFQLTypeError` checks.
 - **GFQL Cypher variable-length `ORDER BY` shadowing alias** (#3136): bounded unnamed variable-length queries such as `MATCH (x {id: 0})-[*1..2]->(y) RETURN y.id AS y ORDER BY y` now preserve one row per path on pandas and Polars (including `LazyFrame` inputs).
