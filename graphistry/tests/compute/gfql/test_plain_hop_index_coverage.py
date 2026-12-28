@@ -6,6 +6,7 @@ Either direction from 0: 1, 2, 3, 4.
 import pytest
 
 pytest.importorskip("polars")
+pytestmark = pytest.mark.route_engaged("polars-plain")
 
 import graphistry
 from graphistry.compute.gfql.lazy.engine.polars import chain as polars_chain
