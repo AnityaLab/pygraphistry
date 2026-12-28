@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <!-- Do Not Erase This Section - Used for tracking unreleased changes -->
 
 ### Fixed
+- **GFQL Polars one-hop queries beside an index that cannot serve them**: with index policy `use`, a one-hop pattern such as `MATCH (a {id: 0})-[e]-(b) RETURN count(DISTINCT b.id)` on a graph holding only a forward adjacency index left the single-pass lane and ran the full chain, 2-4x slower than with no index. The lane now steps aside only when the resident adjacency indexes cover the hop's direction or a property or type-segment index is resident; `auto`, `force` and `off` are unchanged, and results are unchanged (#3224).
 
 - **GFQL two-hop path counts** (#3083): Polars now widens degree counters before multiplication and summation for queries such as `MATCH (a:Person)-[:FOLLOWS]->(b:Person)-[:FOLLOWS]->(c:Person) RETURN count(*) AS paths`, preventing silent UInt32 overflow on high-degree sparse graphs.
 

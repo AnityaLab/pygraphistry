@@ -328,6 +328,24 @@ def index_policy_may_serve(g: Plottable) -> bool:
     return policy in ("auto", "force") or (policy == "use" and not get_registry(g).is_empty())
 
 
+def resident_index_may_serve_hop(g: Plottable, direction: HopDirection, engine: Engine) -> bool:
+    """Whether a resident index could serve one hop in ``direction``: both adjacencies it needs, or any filter index."""
+    registry = get_registry(g)
+    src, dst = g._source, g._destination
+    if registry.is_empty() or g._edges is None or src is None or dst is None:
+        return False
+    if registry.node_props or registry.edge_props or registry.node_type_segments:
+        return True
+    kinds: Sequence[AdjacencyIndexKind]
+    if direction == "forward":
+        kinds = (EDGE_OUT_ADJ,)
+    elif direction == "reverse":
+        kinds = (EDGE_IN_ADJ,)
+    else:
+        kinds = (EDGE_OUT_ADJ, EDGE_IN_ADJ)
+    return all(registry.get_valid(kind, g._edges, (src, dst), engine) is not None for kind in kinds)
+
+
 def with_index_policy(g: Plottable, policy: IndexPolicy) -> Plottable:
     """A copy of ``g`` carrying ``policy`` (never mutates ``g``)."""
     out = g.bind()

@@ -108,13 +108,16 @@ def _plain_single_hop_polars(g: Plottable, ops: Sequence[ASTObject]) -> Optional
     from graphistry.compute.gfql.lazy import active_target, ExecutionTarget
     from graphistry.compute.gfql.lazy.engine.polars.chain import _align_edge_endpoints, _restore_edge_dtypes
     from graphistry.compute.gfql.index import get_index_policy, get_registry
-    from graphistry.compute.gfql.index.api import record_fast_path_decision
+    from graphistry.compute.gfql.index.api import record_fast_path_decision, resident_index_may_serve_hop
+    from graphistry.Engine import Engine
     n0, e1, n2 = _admitted_single_hop(ops)
     if active_target() == ExecutionTarget.GPU:
         # Decline so the general lazy chain path collects on the requested GPU target.
         return None
     policy = get_index_policy(g)
-    if policy == "force" or (policy != "off" and not get_registry(g).is_empty()):
+    if policy == "force" or (policy == "auto" and not get_registry(g).is_empty()) or (
+        policy == "use" and resident_index_may_serve_hop(g, e1.direction, Engine.POLARS)
+    ):
         return None
     gf = ensure_nodes_polars(g)
     ncol, scol, dcol = gf._node, gf._source, gf._destination
