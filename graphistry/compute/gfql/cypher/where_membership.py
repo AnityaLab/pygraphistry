@@ -104,10 +104,10 @@ def _literal_membership_seed(
                 for other in other_conjuncts
             ]
         except GFQLValidationError:
-            return None
-        if any(_tests_type(other, types[0]) for other in others):
-            return None  # two filters on one relationship's type are never merged
-        return PropertyRef(alias=types[0], property="type", span=span), list(types[1])
+            others = None
+        # a second type condition on the same relationship skips this fold, not the property path below
+        if others is not None and not any(_tests_type(other, types[0]) for other in others):
+            return PropertyRef(alias=types[0], property="type", span=span), list(types[1])
     if not isinstance(node, BinaryOp) or node.op != "in":
         return None
     if not (isinstance(node.left, PropertyAccessExpr) and isinstance(node.left.value, Identifier)):

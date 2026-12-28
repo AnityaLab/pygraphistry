@@ -308,3 +308,21 @@ def test_an_unparseable_sibling_condition_keeps_the_type_test_in_the_where() -> 
         "type(r) IN ['R', 'S']", span=span, alias_targets=targets, params=None, other_conjuncts=["r.w >"],
     )
     assert seed is None
+
+
+@pytest.mark.parametrize("engine", ["pandas", "polars"])
+@pytest.mark.parametrize("where, expected", [
+    ("r.type IN ['R', 'S'] AND type(r) = 'S'", [(2, 3)]),
+    ("type(r) = 'S' AND r.type IN ['R', 'S']", [(2, 3)]),
+    ("r.type IN ['R', 'S'] AND r.type IN ['S', 'Q']", [(2, 3)]),
+])
+def test_a_property_type_list_beside_a_second_type_condition_keeps_working(where: str, expected: List[Any], engine: str) -> None:
+    nodes = pd.DataFrame({"id": [1, 2, 3, 4]})
+    edges = pd.DataFrame({"s": [1, 2, 3, 1, 2, 4], "d": [2, 3, 1, 3, 2, 1], "type": ["R", "S", "R", "Q", None, "r"]})
+    if engine == "polars":
+        pl = pytest.importorskip("polars")
+        g = graphistry.nodes(pl.from_pandas(nodes), "id").edges(pl.from_pandas(edges), "s", "d")
+    else:
+        g = graphistry.nodes(nodes, "id").edges(edges, "s", "d")
+    out = g.gfql(f"MATCH (a)-[r]->(b) WHERE {where} RETURN a.id AS x, b.id AS y ORDER BY x, y", engine=engine)._nodes
+    assert list(zip(out["x"].to_list(), out["y"].to_list())) == expected
